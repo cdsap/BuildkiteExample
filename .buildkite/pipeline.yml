@@ -1,0 +1,12 @@
+steps:
+  - label: ":gradle: build"
+    key: build
+    command: ./gradlew build
+    artifact_paths:
+      - "cache-*-metrics.json"
+    env:
+      # Override per-pipeline if needed. Secrets must come from the agent
+      # environment (e.g. an `environment` agent hook that exports
+      # DEVELOCITY_ACCESS_KEY from a secret store). Never hard-code here.
+      DV_URL: "https://ge.mycorp.com"
+      ARTIFACT_CACHE_CLI_VERSION: "1.0.0"

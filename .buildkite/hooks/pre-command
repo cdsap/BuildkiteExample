@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Runs after checkout, before the step's `command`. Ensures the CLI is
+# available and restores both caches into GRADLE_USER_HOME.
+
+set -euo pipefail
+
+"${BUILDKITE_BUILD_CHECKOUT_PATH}/.buildkite/scripts/install-dv-cache-cli.sh"
+
+RESTORE_ARGS=(
+  restore
+  --dv-server="${DV_URL}"
+  --gradle-home="${GRADLE_USER_HOME}"
+  --cache-metrics-file="${BUILDKITE_BUILD_CHECKOUT_PATH}/cache-restore-metrics.json"
+)
+
+# Primary image first, fallback second. The CLI tries them in order and
+# pulls the first one that exists — matches the "warm from main" pattern.
+RESTORE_ARGS+=(--image-name="${DV_CACHE_IMAGE_NAME}")
+if [[ -n "${DV_CACHE_IMAGE_NAME_FALLBACK:-}" && "${DV_CACHE_IMAGE_NAME_FALLBACK}" != "${DV_CACHE_IMAGE_NAME}" ]]; then
+  RESTORE_ARGS+=(--image-name="${DV_CACHE_IMAGE_NAME_FALLBACK}")
+fi
+
+echo "--- :inbox_tray: Develocity Artifact Cache: restore (${DV_CACHE_IMAGE_NAME})"
+java -jar "${ARTIFACT_CACHE_CLI_PATH}" "${RESTORE_ARGS[@]}"

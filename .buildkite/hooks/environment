@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Repository-level environment hook. BuildKite sources this before any
+# command in this repo runs. Keep it idempotent and side-effect free beyond
+# exporting variables.
+
+set -euo pipefail
+
+: "${ARTIFACT_CACHE_CLI_VERSION:=1.0.0}"
+: "${DV_URL:?DV_URL must be set (e.g. https://ge.mycorp.com)}"
+: "${DEVELOCITY_ACCESS_KEY:?DEVELOCITY_ACCESS_KEY must be provided by the agent secret store}"
+
+export ARTIFACT_CACHE_CLI_VERSION
+export ARTIFACT_CACHE_CLI_JAR="develocity-artifact-cache-cli-${ARTIFACT_CACHE_CLI_VERSION}.jar"
+export ARTIFACT_CACHE_CLI_PATH="${BUILDKITE_BUILD_CHECKOUT_PATH}/${ARTIFACT_CACHE_CLI_JAR}"
+
+# Workspace-local Gradle home: isolates concurrent jobs on the same agent
+# and dies with the workspace on ephemeral agents.
+export GRADLE_USER_HOME="${BUILDKITE_BUILD_CHECKOUT_PATH}/.gradle"
+mkdir -p "${GRADLE_USER_HOME}"
+
+# Image-name derivation. The CLI auto-detects Jenkins env but not BuildKite,
+# so we synthesise a per-branch / per-PR name here.
+source "${BUILDKITE_BUILD_CHECKOUT_PATH}/.buildkite/scripts/dv-cache-image-name.sh"

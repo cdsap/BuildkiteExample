@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Runs on every step exit, pass or fail — the BuildKite equivalent of
+# Jenkins' `post { always { ... } }`. Uploads whatever the build produced,
+# so a half-warmed cache still lands.
+
+set -uo pipefail
+
+if [[ ! -x "${ARTIFACT_CACHE_CLI_PATH:-}" && ! -f "${ARTIFACT_CACHE_CLI_PATH:-}" ]]; then
+  echo "Develocity Artifact Cache CLI not present; skipping store."
+  exit 0
+fi
+
+echo "--- :outbox_tray: Develocity Artifact Cache: store (${DV_CACHE_IMAGE_NAME})"
+java -jar "${ARTIFACT_CACHE_CLI_PATH}" store \
+  --dv-server="${DV_URL}" \
+  --gradle-home="${GRADLE_USER_HOME}" \
+  --image-name="${DV_CACHE_IMAGE_NAME}" \
+  --cache-metrics-file="${BUILDKITE_BUILD_CHECKOUT_PATH}/cache-store-metrics.json" \
+  || echo "Store failed; continuing so the build's exit status is preserved."
