@@ -2,6 +2,8 @@ steps:
   - label: ":gradle: build"
     key: build
     command: ./gradlew build
+    agents:
+      queue: "fir21"
     artifact_paths:
       - "cache-*-metrics.json"
     env:
